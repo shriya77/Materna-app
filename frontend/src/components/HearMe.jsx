@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Phone, Volume2, X, Check, ExternalLink } from "lucide-react";
+import { Phone, Volume2, X, Check, ExternalLink, Megaphone } from "lucide-react";
 import { signsFor, buildCard, cardToSpeech } from "@/lib/warningSigns";
 import { LANGS, OFFICIAL, T } from "@/lib/hearMeStrings";
+import { NotListening } from "@/components/NotListening";
 
-const primary =
+export const primary =
   "rounded-xl bg-[#234451] px-6 py-3 font-semibold text-white transition hover:bg-[#1b343f] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234451]";
-const secondary =
+export const secondary =
   "rounded-xl border border-[#234451]/40 bg-white/70 px-6 py-3 font-semibold text-[#234451] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234451]";
 
 function readLang() {
@@ -19,14 +20,27 @@ function readLang() {
   return T[code] ? code : "en";
 }
 
+// Kept for this tab only, so the clock survives a locked phone or a reload.
+const SESSION = "maternaHearMe";
+const EMPTY_HELP = { toldAt: 0, index: 0, helped: false, log: [], readings: [] };
+function readSession() {
+  try {
+    return JSON.parse(sessionStorage.getItem(SESSION)) || {};
+  } catch {
+    return {};
+  }
+}
+
 export function HearMe({ emergencyNumber, country }) {
+  const [saved] = useState(readSession);
   const [lang, setLang] = useState(readLang);
-  const [step, setStep] = useState("start");
-  const [stage, setStage] = useState("");
-  const [weeks, setWeeks] = useState("");
-  const [signIds, setSignIds] = useState([]);
-  const [other, setOther] = useState(false);
-  const [started, setStarted] = useState("");
+  const [step, setStep] = useState(saved.step || "start");
+  const [stage, setStage] = useState(saved.stage || "");
+  const [weeks, setWeeks] = useState(saved.weeks || "");
+  const [signIds, setSignIds] = useState(saved.signIds || []);
+  const [other, setOther] = useState(saved.other || false);
+  const [started, setStarted] = useState(saved.started || "");
+  const [help, setHelp] = useState(saved.help || EMPTY_HELP);
   const [showing, setShowing] = useState(false);
   const headingRef = useRef(null);
   const moved = useRef(false);
@@ -41,6 +55,14 @@ export function HearMe({ emergencyNumber, country }) {
     if (moved.current) headingRef.current?.focus();
     moved.current = true;
   }, [step]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(SESSION, JSON.stringify({ step, stage, weeks, signIds, other, started, help }));
+    } catch {
+      /* storage can be blocked; everything still works until a reload */
+    }
+  }, [step, stage, weeks, signIds, other, started, help]);
 
   const changeLang = (id) => {
     setLang(id);
@@ -66,6 +88,7 @@ export function HearMe({ emergencyNumber, country }) {
     setSignIds([]);
     setOther(false);
     setStarted("");
+    setHelp(EMPTY_HELP);
   };
 
   return (
@@ -238,6 +261,14 @@ export function HearMe({ emergencyNumber, country }) {
             {t.show}
           </button>
 
+          <button
+            type="button"
+            onClick={() => setStep("help")}
+            className={`${secondary} mt-3 flex min-h-14 w-full items-center justify-center gap-2 text-lg`}
+          >
+            <Megaphone aria-hidden className="h-5 w-5" /> {t.nl}
+          </button>
+
           <div className="mt-6 text-center">
             <p className="font-semibold">{t.when}</p>
             <div className="mt-2 flex flex-wrap justify-center gap-2">
@@ -290,6 +321,22 @@ export function HearMe({ emergencyNumber, country }) {
         </>
       )}
 
+      {step === "help" && (
+        <NotListening
+          t={t}
+          tag={tag}
+          card={card}
+          signsPicked={picked.length > 0}
+          help={help}
+          setHelp={setHelp}
+          country={country}
+          emergencyNumber={emergencyNumber}
+          headingRef={headingRef}
+          onBack={() => setStep("result")}
+          onRestart={restart}
+        />
+      )}
+
       {showing && <StaffCard card={card} t={t} tag={tag} onClose={() => setShowing(false)} />}
     </section>
   );
@@ -319,7 +366,7 @@ function Option({ on, onClick, children }) {
 }
 
 // Full-screen English card. Big, high contrast, readable at arm's length.
-function StaffCard({ card, t, tag, onClose }) {
+export function StaffCard({ card, t, tag, onClose, children }) {
   const ref = useRef(null);
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 
@@ -374,14 +421,20 @@ function StaffCard({ card, t, tag, onClose }) {
               <li key={s}>{s}</li>
             ))}
           </ul>
-          {card.started && <p className="mt-5 text-2xl sm:text-4xl">{card.started}</p>}
-          <p
+          {card.started && <p className="mt-5 text-2xl font-semibold sm:text-4xl">{card.started}</p>}
+          {card.extra?.map((line) => (
+            <p key={line} className="mt-4 text-2xl sm:text-3xl">
+              {line}
+            </p>
+          ))}
+          {children}
+          {card.ask && <p
             className={`mt-6 inline-block rounded-2xl px-5 py-3 text-3xl font-bold text-white sm:text-5xl ${
               card.urgent ? "bg-[#a3142a]" : "bg-[#234451]"
             }`}
           >
             {card.ask}
-          </p>
+          </p>}
           {card.interpreter && <p className="mt-6 text-2xl font-semibold sm:text-3xl">{card.interpreter}</p>}
           {card.source && <p className="mt-6 text-base sm:text-lg">{card.source}</p>}
         </div>

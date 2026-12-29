@@ -140,8 +140,8 @@ const SOS = () => {
         <p className="mx-auto mt-10 max-w-2xl rounded-2xl bg-white/75 p-5 text-center text-sm leading-relaxed text-[#234451]">
           <strong className="block">Student project, not a medical service</strong>
           Hear Me uses the CDC&apos;s list of urgent maternal warning signs. It can&apos;t diagnose anything and
-          hasn&apos;t been reviewed by a clinician yet. Your answers stay on this device and disappear when you leave the
-          page.
+          hasn&apos;t been reviewed by a clinician yet. Your answers stay on this device and are
+          cleared when you close the tab or tap Start over.
         </p>
       </main>
       <Footer />

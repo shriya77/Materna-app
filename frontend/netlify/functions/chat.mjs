@@ -59,7 +59,7 @@ export default async (req, context) => {
         contents: [{ role: "user", parts: [{ text: message }] }],
         generationConfig: { maxOutputTokens: 1024 },
       }),
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(25000),
     });
     if (!res.ok) {
       // Log the status only. Never log what someone wrote.
