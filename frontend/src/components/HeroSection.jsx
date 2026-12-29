@@ -26,8 +26,11 @@ export const HeroSection = () => {
               Built to support mothers, not overlook them.
             </p>
 
-            <div className="pt-4 opacity-0 animate-fade-in-delay-4">
-              <Link to="/signup" className="cosmic-button font-sans">
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-4 opacity-0 animate-fade-in-delay-4">
+              <Link to="/normal" className="cosmic-button font-sans">
+                Something feels wrong
+              </Link>
+              <Link to="/signup" className="font-sans font-medium underline">
                 Start Your Journey
               </Link>
             </div>

@@ -20,7 +20,7 @@ import Blog from "./pages/Blog";
 
 function AppContent() {
   const location = useLocation();
-  const showChatbot = !["/signup", "/login"].includes(location.pathname);
+  const showChatbot = !["/signup", "/login", "/normal"].includes(location.pathname);
 
   return (
     <>
