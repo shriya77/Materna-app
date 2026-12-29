@@ -238,4 +238,4 @@ export function buildCard({ stage, weeks, signIds = [], started, lang = "en" }) 
 }
 
 export const cardToSpeech = (c) =>
-  [c.who, ...c.symptoms, c.started, c.ask, c.interpreter].filter(Boolean).join(" ");
+  [c.who, ...c.symptoms, c.started, ...(c.extra || []), c.ask, c.interpreter].filter(Boolean).join(" ");

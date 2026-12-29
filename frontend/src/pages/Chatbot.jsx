@@ -164,7 +164,7 @@ export default function Chatbot() {
             {messages.map((m) => (
               <Bubble key={m.id} m={m} busy={busy} onLeave={() => setOpen(false)} onNotNow={() => send(m.ask, { notNow: true, repeat: true })} />
             ))}
-            {busy && <p className="text-sm">Writing your questions…</p>}
+            {busy && <p className="text-sm">Writing your questions. This can take up to 20 seconds…</p>}
             <div ref={endRef} />
           </div>
           <form

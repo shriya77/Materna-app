@@ -110,9 +110,10 @@ const PrivacyPolicy = () => {
             3. User-Generated Content and AI Tools
           </h2>
           <p className="text-sm mb-2">
-            <strong>Hear Me (warning sign check):</strong> your answers stay on
-            your device. They are not sent to us or saved, and they disappear
-            when you leave the page. If you save a doctor&apos;s phone number,
+            <strong>Hear Me (warning sign check):</strong> your answers, times
+            and blood pressure numbers stay on your device. They are not sent to
+            us, and they are cleared when you close the tab or start over. They
+            only leave your device if you choose to send them to someone. If you save a doctor&apos;s phone number,
             it is stored only in your browser.
           </p>
           <p className="text-sm mb-2">
