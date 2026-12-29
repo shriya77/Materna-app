@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "@/firebase";
-import Chatbot from "../pages/Chatbot";
 import { Navbar } from "../components/Navbar";
 import { StarStill } from "@/components/StarStill";
 import { HeroSection } from "../components/HeroSection";
@@ -60,10 +59,6 @@ export const Home = () => {
 
       {/* Footer */}
       <Footer />
-
-      <div className="fixed bottom-6 right-6 z-50">
-        <Chatbot />
-      </div>
     </div>
   );
 };

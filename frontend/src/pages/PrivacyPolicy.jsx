@@ -110,21 +110,17 @@ const PrivacyPolicy = () => {
             3. User-Generated Content and AI Tools
           </h2>
           <p className="text-sm mb-2">
-            Some Materna features (e.g. Symptom SOS or chatbot) involve
-            generating personalized responses or storing emotional/physical
-            health insights. We treat these interactions as private, and only
-            use them to:
+            <strong>Hear Me (warning sign check):</strong> your answers stay on
+            your device. They are not sent to us or saved, and they disappear
+            when you leave the page. If you save a doctor&apos;s phone number,
+            it is stored only in your browser.
           </p>
-          <ul className="list-disc pl-5 text-sm mb-2">
-            <li>Improve your personal experience</li>
-            <li>
-              Train or enhance our models in an anonymized, ethical way (only
-              with your consent)
-            </li>
-          </ul>
           <p className="text-sm mb-2">
-            You may delete your content at any time through your profile
-            settings or by emailing us.
+            <strong>Question helper (AI chat):</strong> after you agree, your
+            messages are sent to Google&apos;s Gemini to write a reply. Google
+            may use them to improve its products, and people at Google may
+            review them. Materna does not save them. Please do not include
+            names or private health details.
           </p>
 
           <h2 className="text-xl font-semibold mt-8 mb-2">
