@@ -108,6 +108,22 @@ test("chat function", async (t) => {
   assert.ok(!calls[0].url.includes("test-key") && calls[0].o.headers["x-goog-api-key"] === "test-key");
   globalThis.fetch = async () => new Response("{}", { status: 429 });
   assert.equal((await post({ message: "birth plan", agreed: true, notNow: true })).status, 429);
+  // Overloaded twice, then the backup model answers
+  let tries = [];
+  globalThis.fetch = async (url) => {
+    tries.push(String(url).match(/models\/(.+):/)[1]);
+    return tries.length < 3
+      ? new Response("{}", { status: 503 })
+      : new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "ok" }] } }] }));
+  };
+  assert.deepEqual(await (await post({ message: "birth plan", agreed: true, notNow: true })).json(), { reply: "ok" });
+  assert.equal(tries.length, 3);
+  assert.notEqual(tries[2], tries[0]);
+  // A bad key is not retried
+  tries = 0;
+  globalThis.fetch = async () => { tries++; return new Response("{}", { status: 403 }); };
+  assert.equal((await post({ message: "birth plan", agreed: true, notNow: true })).status, 502);
+  assert.equal(tries, 1);
   globalThis.fetch = async () => { throw new Error("down"); };
   assert.equal((await post({ message: "birth plan", agreed: true, notNow: true })).status, 502);
 });

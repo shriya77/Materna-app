@@ -3,7 +3,9 @@
 import { isUrgent } from "../../src/lib/urgentText.js";
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const BACKUP_MODEL = "gemini-3.1-flash-lite";
 const MAX_CHARS = 800;
+const TIME_LIMIT = 25_000; // for all tries together
 
 // Google only allows the free tier to be offered outside these places.
 const PAID_ONLY = new Set(
@@ -50,22 +52,29 @@ export default async (req, context) => {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return json({ error: "off" }, 503);
 
+  const request = {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: [{ role: "user", parts: [{ text: message }] }],
+      generationConfig: { maxOutputTokens: 1024 },
+    }),
+    signal: AbortSignal.timeout(TIME_LIMIT),
+  };
+
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: "user", parts: [{ text: message }] }],
-        generationConfig: { maxOutputTokens: 1024 },
-      }),
-      signal: AbortSignal.timeout(25000),
-    });
-    if (!res.ok) {
+    // Gemini is sometimes briefly overloaded, so try again, then try another model.
+    let res;
+    for (const [model, wait] of [[MODEL, 0], [MODEL, 700], [BACKUP_MODEL, 300]]) {
+      if (wait) await new Promise((done) => setTimeout(done, wait));
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, request);
+      if (res.ok) break;
       // Log the status only. Never log what someone wrote.
-      console.error("Gemini request failed with status", res.status);
-      return json({ error: res.status === 429 ? "busy" : "failed" }, res.status === 429 ? 429 : 502);
+      console.error("Gemini request failed with status", res.status, "on", model);
+      if (res.status < 500) break; // trying again won't fix these
     }
+    if (!res.ok) return json({ error: res.status === 429 ? "busy" : "failed" }, res.status === 429 ? 429 : 502);
     const data = await res.json();
     const reply = (data?.candidates?.[0]?.content?.parts || [])
       .filter((p) => !p.thought)
